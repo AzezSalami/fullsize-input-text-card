@@ -1,5 +1,7 @@
 # Fullsize Input Text Card
 
+![Fullsize Input Text Card logo](https://raw.githubusercontent.com/AzezSalami/fullsize-input-text-card/main/logo.png)
+
 A Home Assistant dashboard card that shows an `input_text` (or `text`) entity as a plain text area filling the whole card. Text starts at the top and wraps onto the next line. No card-mod needed.
 
 ## Install with HACS
@@ -23,7 +25,6 @@ A Home Assistant dashboard card that shows an `input_text` (or `text`) entity as
 ```yaml
 type: custom:fullsize-input-text-card
 entity: input_text.sent_voice_notification
-grid_options:
 label: Voice notification
 grid_options:
   columns: 8

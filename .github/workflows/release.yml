@@ -1,22 +1,41 @@
 name: Release
+# Every push to main that changes the card or its README becomes a release.
+# If the version in the card is already released, the patch number is raised
+# first. For a bigger step, set CARD_VERSION by hand before pushing.
 on:
   push:
     branches: [main]
-    paths: [fullsize-input-text-card.js]
+    paths:
+      - fullsize-input-text-card.js
+      - README.md
+      - hacs.json
 permissions:
   contents: write
+concurrency:
+  group: release
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Create a release if the version is new
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Raise the version if needed and create a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(grep -oP 'CARD_VERSION = "\K[^"]+' fullsize-input-text-card.js)
-          if gh release view "v$version" >/dev/null 2>&1; then
-            echo "v$version is already released"
-          else
-            gh release create "v$version" --title "v$version" --generate-notes
+          file=fullsize-input-text-card.js
+          current=$(grep -oP 'CARD_VERSION = "\K\d+\.\d+\.\d+(?=")' "$file")
+          version=$current
+          while git rev-parse -q --verify "refs/tags/v$version" >/dev/null; do
+            version="${version%.*}.$((${version##*.} + 1))"
+          done
+          if [ "$version" != "$current" ]; then
+            sed -i "s/CARD_VERSION = \"$current\"/CARD_VERSION = \"$version\"/" "$file"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Release v$version" "$file"
+            git push origin HEAD:main
           fi
+          gh release create "v$version" --target "$(git rev-parse HEAD)" --title "v$version" --generate-notes --latest
