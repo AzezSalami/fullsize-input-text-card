@@ -9,7 +9,7 @@
  */
 
 const CARD_TAG = "fullsize-input-text-card";
-const CARD_VERSION = "0.1.1";
+const CARD_VERSION = "0.1.2";
 const SAVE_DELAY_MS = 300;
 const SUPPORTED_DOMAINS = ["input_text", "text"];
 
